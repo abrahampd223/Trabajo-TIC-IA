@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyecto TIC II: Guía de IA para 2º de Bachillerato</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* VARIABLES CON LA PALETA DE COLORES DE LA GUÍA DE REFERENCIA */
+    :root {
+      --bg: #08080c;
+      --surface: #0f0f16;
+      --surface2: #151522;
+      --border: #232335;
+      --accent: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.25);
+      --accent2: #06b6d4;
+      --accent2-glow: rgba(6, 182, 212, 0.25);
+      --accent3: #10b981;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      line-height: 1.6;
+      position: relative;
+    }
+
+    /* Fondo decorativo con efecto de grano digital sutil */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ENCABEZADO SEMÁNTICO */
+    header {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 3.5rem 2rem;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 100px;
+      padding: 0.4rem 1.2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: #a78bfa;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 20%, var(--accent) 60%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-sub {
+      color: var(--muted);
+      max-width: 700px;
+      margin: 0 auto;
+      font-size: 1.1rem;
+    }
+
+    /* NAVEGACIÓN COMPACTA */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 8, 12, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+    }
+
+    .nav-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 60px;
+    }
+
+    .nav-logo {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      color: var(--accent2);
+      font-weight: bold;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* MAQUETACIÓN COMBINADA MEDIANTE CSS GRID (MAIN - ASIDE) */
+    .layout-container {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 2.5rem;
+      max-width: 1300px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* BLOQUE PRINCIPAL INTERACTIVO */
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .section-intro-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* SISTEMA DE SECCIONES DESPLEGABLES (CRITERIO DETALLES/SUMMARY) */
+    .subject-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .subject-card[open] {
+      border-color: rgba(139, 92, 246, 0.4);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 15px var(--accent-glow);
+    }
+
+    .subject-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem;
+      cursor: pointer;
+      list-style: none; /* Oculta la flecha nativa de HTML5 */
+      user-select: none;
+    }
+
+    /* Ocultar flecha por defecto en navegadores basados en Webkit */
+    .subject-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .subject-header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .subject-icon {
+      font-size: 1.6rem;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 0.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .subject-title-info h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .subject-title-info p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* PROGRAMACIÓN DE LOS INDICADORES PROPIOS EN CSS PARA CAMBIO (+ / -) */
+    .toggle-indicator {
+      width: 32px;
+      height: 32px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .toggle-indicator::before,
+    .toggle-indicator::after {
+      content: '';
+      position: absolute;
+      background-color: var(--accent2);
+      transition: transform 0.3s ease, opacity 0.3s;
+    }
+
+    /* Línea horizontal fija */
+    .toggle-indicator::before {
+      width: 12px;
+      height: 2px;
+    }
+
+    /* Línea vertical reactiva al estado de apertura */
+    .toggle-indicator::after {
+      width: 2px;
+      height: 12px;
+    }
+
+    /* Al abrirse el elemento de detalles, la línea vertical rota y desaparece para formar un signo menos (-) */
+    .subject-card[open] .toggle-indicator::after {
+      transform: rotate(90deg);
+      opacity: 0;
+    }
+    
+    .subject-card[open] .toggle-indicator::before {
+      background-color: var(--accent);
+    }
+
+    .subject-card[open] .toggle-indicator {
+      border-color: var(--accent);
+    }
+
+    .subject-content {
+      padding: 0 1.5rem 1.5rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(to bottom, rgba(8,8,12,0.3) 0%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* TARJETAS INTERNAS DE CADA INTELIGENCIA ARTIFICIAL */
+    .tool-block {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-top: 1.5rem;
+    }
+
+    .tool-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .tool-name-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tool-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent2);
+    }
+
+    .tool-block:nth-child(even) .tool-dot {
+      background: var(--accent);
+    }
+
+    .tool-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .tool-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tag-freemium { background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); }
+    .tag-free { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .tool-desc {
+      font-size: 0.9rem;
+      color: #d1d5db;
+      margin-bottom: 1rem;
+    }
+
+    /* COMPONENTES DE CAJA DE PROMPTS EVALUADOS PARA LA PAU */
+    .prompt-box {
+      background: var(--surface2);
+      border-left: 3px solid var(--accent2);
+      border-radius: 4px 8px 8px 4px;
+      padding: 1rem;
+    }
+
+    .tool-block:nth-child(even) .prompt-box {
+      border-left-color: var(--accent);
+    }
+
+    .prompt-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+
+    .tool-block:nth-child(even) .prompt-title {
+      color: var(--accent);
+    }
+
+    .prompt-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    /* BARRA LATERAL SEMÁNTICA (ASIDE) */
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+    }
+
+    .aside-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+    }
+
+    .aside-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    /* ELEMENTO TABLA COMPRENSIVA CON ESTILOS AVANZADOS */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      text-align: left;
+    }
+
+    .compare-table th {
+      padding: 0.75rem 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .compare-table td {
+      padding: 0.75rem 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .table-tool-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .score-stars {
+      color: var(--accent2);
+      font-family: monospace;
+    }
+
+    /* SECCIÓN DE ENFOQUE CRÍTICO Y COMPORTAMIENTO ÉTICO */
+    .reflection-text {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 1rem;
+      line-height: 1.55;
+    }
+
+    .ethics-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .ethics-item {
+      font-size: 0.85rem;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .ethics-item strong {
+      color: var(--accent2);
+    }
+
+    /* ELEMENTO PIE DE PÁGINA (FOOTER) */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 2rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 4rem;
+    }
+
+    footer p strong {
+      color: var(--accent);
+    }
+
+    /* DISEÑO ALTAMENTE RESPONSIVO MEDIANTE MEDIA QUERIES (FLEXBOX/GRID ADAPTATIVO) */
+    @media (max-width: 968px) {
+      .layout-container {
+        grid-template-columns: 1fr;
+      }
+      header {
+        padding: 2.5rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-logo">// PROYECTO.TIC.IA</div>
+      <ul class="nav-links">
+        <li><a href="#materias">Asignaturas</a></li>
+        <li><a href="#comparativa">Comparativa</a></li>
+        <li><a href="#etica">Uso Ético</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header>
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Trabajo Final de TIC II · 2º Bachillerato
+    </div>
+    <h1><span class="gradient-text">Ecosistema de Inteligencia Artificial</span><br>en el Bachillerato Tecnológico</h1>
+    <p class="header-sub">Una guía de investigación exhaustiva y práctica orientada a optimizar el aprendizaje, la autoevaluación y el rendimiento en la preparación de las pruebas de la PAU.</p>
+  </header>
+
+  <div class="layout-container" id="materias">
+    
+    <main>
+      <h2 class="section-intro-title">Herramientas Recomendadas por Asignatura</h2>
+      
+      <details class="subject-card">
+        <summary class="subject-summary">
+          <div class="subject-header-left">
+            <span class="subject-icon">📖</span>
+            <div class="subject-title-info">
+              <h2>Lengua Castellana y Literatura II</h2>
+              <p>Comentarios de texto críticos, sintaxis y argumentación</p>
+            </div>
+          </div>
+          <div class="toggle-indicator"></div>
+        </summary>
+        <div class="subject-content">
+          
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">Claude 3.5 Sonnet</span>
+              <span class="tool-tag tag-freemium">Freemium</span>
+            </div>
+            <p class="tool-desc">Sobresale en la comprensión lingüística avanzada y el análisis pragmático-textual. Ideal para estructurar comentarios de textos periodísticos y literarios, así como para detectar e interpretar figuras retóricas complejas.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Actúa como un corrector formal de la PAU. Analiza el siguiente fragmento de un artículo de opinión, identifica su estructura argumentativa, la tesis explícita o implícita y los tipos de argumentos empleados, estructurando una propuesta de comentario crítico de acuerdo con las rúbricas institucionales."</div>
+            </div>
+          </div>
+
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">QuillBot</span>
+              <span class="tool-tag tag-freemium">Freemium</span>
+            </div>
+            <p class="tool-desc">Herramienta especializada en el procesamiento, reescritura y enriquecimiento léxico. Permite expandir la variedad de vocabulario, refinar la cohesión discursiva y pulir los ensayos literarios redactados por el alumno.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Optimiza la cohesión léxica de esta aproximación crítica sobre la obra teatral 'Luces de Bohemia'. Introduce marcadores discursivos de contraste y subordinación avanzada, adaptando el registro a un nivel académico formal formal de selectividad."</div>
+            </div>
+          </div>
+
+        </div>
+      </details>
+
+      <details class="subject-card">
+        <summary class="subject-summary">
+          <div class="subject-header-left">
+            <span class="subject-icon">📐</span>
+            <div class="subject-title-info">
+              <h2>Matemáticas II</h2>
+              <p>Álgebra lineal, cálculo infinitesimal, geometría analítica y estadística</p>
+            </div>
+          </div>
+          <div class="toggle-indicator"></div>
+        </summary>
+        <div class="subject-content">
+          
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">Wolfram Alpha</span>
+              <span class="tool-tag tag-freemium">Freemium</span>
+            </div>
+            <p class="tool-desc">Motor computacional de conocimiento simbólico determinista de altísima precisión. Es ideal para desglosar integrales de forma analítica, resolver operaciones de matrices y calcular intersecciones de planos geométricos paso a paso.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Resuelve paso a paso analítico el siguiente sistema de ecuaciones lineales que depende del parámetro indeterminado 'k' aplicando el Teorema de Rouché-Frobenius para discutir su compatibilidad matemática: [Insertar sistema]."</div>
+            </div>
+          </div>
+
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">Symbolab</span>
+              <span class="tool-tag tag-freemium">Freemium</span>
+            </div>
+            <p class="tool-desc">Solucionador matemático interactivo guiado por reglas estructuradas. Muestra cada regla de derivación, integración y optimización con sus respectivas justificaciones algebraicas para evitar errores procedimentales.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Calcula analíticamente la integral definida de esta función racional en el intervalo [1, 3], detallando exhaustivamente la descomposición previa en fracciones simples y explicando cada paso algebraico."</div>
+            </div>
+          </div>
+
+        </div>
+      </details>
+
+      <details class="subject-card">
+        <summary class="subject-summary">
+          <div class="subject-header-left">
+            <span class="subject-icon">⚡</span>
+            <div class="subject-title-info">
+              <h2>Física</h2>
+              <p>Campos gravitatorio y electromagnético, óptica, ondas y física moderna</p>
+            </div>
+          </div>
+          <div class="toggle-indicator"></div>
+        </summary>
+        <div class="subject-content">
+          
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">NotebookLM (Google)</span>
+              <span class="tool-tag tag-free">Gratuito</span>
+            </div>
+            <p class="tool-desc">Plataforma de síntesis de información basada en modelos de contexto cerrado. Permite cargar los apuntes de clase del bloque de física cuántica o nuclear para generar guías de estudio cruzadas y cuestionarios dinámicos.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Basándote en mis apuntes adjuntos de inducción electromagnética, genera 5 problemas de razonamiento conceptual enfocados en las implicaciones físicas de la Ley de Faraday y la Ley de Lenz con sus soluciones justificadas."</div>
+            </div>
+          </div>
+
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">Asistente Virtual PhET</span>
+              <span class="tool-tag tag-free">Gratuito</span>
+            </div>
+            <p class="tool-desc">Uso estratégico de modelos LLM en combinación con el entorno virtual interactivo PhET de la Universidad de Colorado para simular, validar y comprender de manera visual el comportamiento físico de ondas u óptica.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Ayúdame a diseñar una pauta paso a paso para simular el efecto fotoeléctrico en el entorno interactivo de PhET. Explícame con base teórica cómo varía el potencial de frenado si modifico la frecuencia del fotón incidente."</div>
+            </div>
+          </div>
+
+        </div>
+      </details>
+
+      <details class="subject-card">
+        <summary class="subject-summary">
+          <div class="subject-header-left">
+            <span class="subject-icon">⚙️</span>
+            <div class="subject-title-info">
+              <h2>Tecnología e Ingeniería II</h2>
+              <p>Sistemas mecánicos, neumática, automatismos, electrónica y Arduino</p>
+            </div>
+          </div>
+          <div class="toggle-indicator"></div>
+        </summary>
+        <div class="subject-content">
+          
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">Tinkercad Circuits AI</span>
+              <span class="tool-tag tag-free">Gratuito</span>
+            </div>
+            <p class="tool-desc">Entorno guiado para diseñar y simular diagramas de bloques y automatismos lógicos. Su soporte asistido optimiza la comprensión de circuitos de control e instrumentación electrónica complejos.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Dibuja el esquema de un lazo cerrado para controlar el nivel de llenado de un depósito industrial y detalla los componentes físicos de acondicionamiento de señal que requeriría el circuito de retroalimentación en Tinkercad."</div>
+            </div>
+          </div>
+
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">GitHub Copilot</span>
+              <span class="tool-tag tag-free">Gratis para Estudiantes</span>
+            </div>
+            <p class="tool-desc">Asistente de codificación contextual avanzado. Indispensable para depurar errores de sintaxis, optimizar algoritmos de control de lazo y comentar líneas de código técnico en proyectos basados en microcontroladores Arduino.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Escribe un código estructurado y modular en C++ para Arduino que lea un sensor ultrasónico HC-SR04 mediante interrupciones de hardware y regule la posición de un servomotor en función de la distancia crítica calculada."</div>
+            </div>
+          </div>
+
+        </div>
+      </details>
+
+      <details class="subject-card">
+        <summary class="subject-summary">
+          <div class="subject-header-left">
+            <span class="subject-icon">🏛️</span>
+            <div class="subject-title-info">
+              <h2>Historia de España</h2>
+              <p>Análisis de fuentes históricas, textos constitucionales y desarrollo cronológico</p>
+            </div>
+          </div>
+          <div class="toggle-indicator"></div>
+        </summary>
+        <div class="subject-content">
+          
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">Perplexity AI</span>
+              <span class="tool-tag tag-freemium">Freemium</span>
+            </div>
+            <p class="tool-desc">Motor de respuestas que procesa información de la red en tiempo real. Proporciona resúmenes de eventos históricos enlazando fuentes verificadas, corrientes historiográficas y documentos oficiales contemporáneos.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Genera un esquema analítico estructurado para responder la pregunta escrita de la PAU sobre el Regeneracionismo y la Crisis del 98, desglosando causas sociopolíticas, pérdida de colonias y el impacto ideológico de Joaquín Costa."</div>
+            </div>
+          </div>
+
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">NotebookLM (Historia)</span>
+              <span class="tool-tag tag-free">Gratuito</span>
+            </div>
+            <p class="tool-desc">Procesador semántico cerrado de gran utilidad para humanidades. Convierte los extensos bloques del temario oficial en detallados ejes cronológicos cruzados y resúmenes relacionales rápidos.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Tomando como referencia el archivo de apuntes que he subido sobre la Transición, sintetiza una tabla que asocie las características de la Ley para la Reforma Política de 1976 con los consensos alcanzados en los Pactos de la Moncloa de 1977."</div>
+            </div>
+          </div>
+
+        </div>
+      </details>
+
+      <details class="subject-card">
+        <summary class="subject-summary">
+          <div class="subject-header-left">
+            <span class="subject-icon">💡</span>
+            <div class="subject-title-info">
+              <h2>Historia de la Filosofía</h2>
+              <p>Comentarios de textos filosóficos, evolución del pensamiento y autores clave</p>
+            </div>
+          </div>
+          <div class="toggle-indicator"></div>
+        </summary>
+        <div class="subject-content">
+          
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">ChatGPT (GPT-4o)</span>
+              <span class="tool-tag tag-freemium">Freemium</span>
+            </div>
+            <p class="tool-desc">Modelo lingüístico flexible capaz de emular debates complejos. Facilita la comprensión profunda del pensamiento abstracto simulando roles de filósofos mediante un método de preguntas y corrección socrática.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Adopta la perspectiva del filósofo Immanuel Kant. Argumenta y analiza mi resumen del texto sobre la diferencia entre la razón pura teórica y la razón pura práctica empleando un diálogo dialéctico instructivo."</div>
+            </div>
+          </div>
+
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">Consensus</span>
+              <span class="tool-tag tag-freemium">Freemium</span>
+            </div>
+            <p class="tool-desc">Buscador asistido especializado en papers de filosofía e investigación humanística indexada. Extrae argumentaciones conceptuales de alto nivel sobre terminología específica de autores como Platón, Descartes o Nietzsche.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Extrae los consensos académicos dominantes sobre la interpretación del término 'Voluntad de Poder' en la obra tardía de Friedrich Nietzsche y su distinción con el nihilismo pasivo."</div>
+            </div>
+          </div>
+
+        </div>
+      </details>
+
+      <details class="subject-card">
+        <summary class="subject-summary">
+          <div class="subject-header-left">
+            <span class="subject-icon">🌍</span>
+            <div class="subject-title-info">
+              <h2>Inglés II</h2>
+              <p>Comprensión lectora, expresión escrita estructurada y precisión léxica</p>
+            </div>
+          </div>
+          <div class="toggle-indicator"></div>
+        </summary>
+        <div class="subject-content">
+          
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">Grammarly</span>
+              <span class="tool-tag tag-freemium">Freemium</span>
+            </div>
+            <p class="tool-desc">Analizador sintáctico avanzado que detecta fallos de cohesión, concordancia temporal y nivel de formalidad en tiempo real. Ayuda a estructurar la redacción de composiciones argumentativas (essays).</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Evalúa con rigor este borrador de essay de 150 palabras sobre el impacto de las redes sociales. Identifica estructuras gramaticales débiles, errores de concordancia y sugiéreme léxico de nivel B2/C1 propicio para la PAU."</div>
+            </div>
+          </div>
+
+          <div class="tool-block">
+            <div class="tool-header">
+              <span class="tool-name">DeepL Write</span>
+              <span class="tool-tag tag-free">Gratuito</span>
+            </div>
+            <p class="tool-desc">Asistente de estilo que utiliza modelos lingüísticos neuronales para optimizar el flujo del texto, ofreciendo alternativas formalmente estilizadas y conectores avanzados para evitar frases repetitivas.</p>
+            <div class="prompt-box">
+              <div class="prompt-title">Prompt validado para PAU</div>
+              <div class="prompt-text">"Reescribe los siguientes enunciados planos de mi composición de inglés empleando estructuras gramaticales sofisticadas, tales como la inversión del condicional, pasivas reflejas o adverbiales de concesión avanzadas."</div>
+            </div>
+          </div>
+
+        </div>
+      </details>
+
+    </main>
+
+    <aside>
+      
+      <div class="aside-block" id="comparativa">
+        <h3 class="aside-title">📊 Matriz Comparativa</h3>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Herramienta</th>
+              <th>Acceso</th>
+              <th>Rigor</th>
+              <th>Especialidad Dominante</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="table-tool-name">Claude 3.5</td>
+              <td>Freemium</td>
+              <td class="score-stars">✦✦✦</td>
+              <td>Textos / Razonamiento</td>
+            </tr>
+            <tr>
+              <td class="table-tool-name">Wolfram Alpha</td>
+              <td>Freemium</td>
+              <td class="score-stars">✦✦✦</td>
+              <td>Cálculo Determinista</td>
+            </tr>
+            <tr>
+              <td class="table-tool-name">NotebookLM</td>
+              <td>Gratuito</td>
+              <td class="score-stars">✦✦✦</td>
+              <td>Análisis de Apuntes</td>
+            </tr>
+            <tr>
+              <td class="table-tool-name">Symbolab</td>
+              <td>Freemium</td>
+              <td class="score-stars">✦✦</td>
+              <td>Resolución Matemática</td>
+            </tr>
+            <tr>
+              <td class="table-tool-name">Copilot</td>
+              <td>Estudiantes</td>
+              <td class="score-stars">✦✦✦</td>
+              <td>Ingeniería de Software / C++</td>
+            </tr>
+            <tr>
+              <td class="table-tool-name">Perplexity</td>
+              <td>Freemium</td>
+              <td class="score-stars">✦✦</td>
+              <td>Búsqueda de Datos Web</td>
+            </tr>
+            <tr>
+              <td class="table-tool-name">Grammarly</td>
+              <td>Freemium</td>
+              <td class="score-stars">✦✦✦</td>
+              <td>Sintaxis de Idiomas</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="aside-block" id="etica">
+        <h3 class="aside-title">💡 Reflexión Crítica y Uso Ético</h3>
+        <p class="reflection-text">La irrupción masiva de la Inteligencia Artificial generativa plantea un cambio de paradigma metodológico en el último año de bachillerato. No obstante, estas aplicaciones deben consolidarse como un <strong>tutor cognitivo hiperpersonalizado</strong> y nunca convertirse en un mecanismo para automatizar el plagio académico o eludir el esfuerzo de razonamiento autónomo.</p>
+        <p class="reflection-text">Como alumnos del itinerario tecnológico, es imperativo desarrollar un sólido espíritu crítico capaz de detectar alucinaciones aritméticas o lógicas y mitigar los sesgos inherentes a los datos de entrenamiento de los modelos.</p>
+        
+        <ul class="ethics-list">
+          <li class="ethics-item">
+            <div><strong>01 / Proceso antes de la respuesta:</strong> Resuelve y plantea siempre de forma manuscrita cada problema analítico antes de usar un motor de verificación computacional.</div>
+          </li>
+          <li class="ethics-item">
+            <div><strong>02 / Ingeniería del prompt:</strong> La calidad de la respuesta depende de la precisión contextual. Define siempre el rol, el nivel académico (2º de Bachillerato) y exige explicaciones procedimentales.</div>
+          </li>
+          <li class="ethics-item">
+            <div><strong>03 / Triangulación de fuentes:</strong> Contrasta los datos históricos, corrientes teóricas y formulaciones físicas con los libros de texto validados y los criterios de evaluación de la PAU.</div>
+          </li>
+        </ul>
+      </div>
+
+    </aside>
+
+  </div>
+
+  <footer>
+    <p>Proyecto Técnico de TIC II · Diseñado en conformidad estricta con la rúbrica oficial de maquetación web y accesibilidad básica.</p>
+    <p style="margin-top: 0.5rem; opacity: 0.7;">Curso Académico <strong>2025–2026</strong> · España.</p>
+  </footer>
+
+</body>
+</html>
